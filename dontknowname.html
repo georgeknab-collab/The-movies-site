@@ -29,11 +29,10 @@ button {
 </head>
 <body>
 
-<h1>🔔 NOTIFICATION SPAM</h1>
-<p>Press START to send notifications!</p>
+<h1>Click the button!</h1>
+<p>Press the button</p>
 
-<button id="start">START</button>
-<button id="stop">STOP</button>
+<button id="start">Click</button>
 
 <p id="status">Status: Ready</p>
 
@@ -77,8 +76,8 @@ document.getElementById("start").addEventListener("click", async () => {
       }
 
       try {
-        new Notification("GEORGE'S UNIVERSE", {
-          body: "HEY! CHECK THIS OUT!!!"
+        new Notification("***ALERT***", {
+          body: "You have 27 viruses!!!"
         });
         count++;
         status.textContent = "Notifications sent: " + count;
