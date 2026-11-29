@@ -1,186 +1,76 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notification Spam</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
 body {
-  margin: 0;
   background: #090909;
   color: white;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-}
-
-.container {
-  background: #181818;
-  border: 1px solid #333;
-  border-radius: 18px;
-  padding: 35px;
-  width: 90%;
-  max-width: 480px;
+  font-family: Arial;
   text-align: center;
+  padding-top: 100px;
 }
-
-h1 {
-  color: #ff3030;
-}
-
-input, select {
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  background: #292929;
-  color: white;
-  border: 1px solid #444;
-  border-radius: 8px;
-}
-
 button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 12px;
+  padding: 18px 40px;
+  margin: 10px;
   border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: bold;
+  border-radius: 10px;
+  font-size: 20px;
   cursor: pointer;
 }
-
-.start {
-  background: #e8271e;
-  color: white;
-}
-
-.stop {
-  background: #333;
-  color: white;
-}
-
-button:hover {
-  filter: brightness(1.2);
-}
-
-.counter {
-  font-size: 35px;
-  color: #ff3030;
-  margin: 20px;
-}
-
-#status {
-  color: #aaa;
-}
+#start { background: #e8271e; color: white; }
+#stop { background: #333; color: white; }
+h1 { color: #e8271e; }
 </style>
 </head>
-
 <body>
 
-<div class="container">
+<h1>🔔 NOTIFICATION SPAM</h1>
+<p>Press start to begin!</p>
 
-<h1>🔔 Notification Spam</h1>
-<p>Welcome to the notification machine.</p>
-
-<label>Notification message</label>
-<input id="message" value="HEY! CHECK THIS OUT!!!">
-
-<label>Notification title</label>
-<input id="title" value="GEORGE'S UNIVERSE">
-
-<label>Time between notifications</label>
-<select id="speed">
-  <option value="1000">Every 1 second</option>
-  <option value="2000">Every 2 seconds</option>
-  <option value="5000">Every 5 seconds</option>
-  <option value="10000">Every 10 seconds</option>
-</select>
-
-<div class="counter" id="count">0</div>
-<p>Notifications sent</p>
-
-<button class="start" onclick="startSpam()">
-START SPAM
-</button>
-
-<button class="stop" onclick="stopSpam()">
-STOP SPAM
-</button>
-
-<p id="status">Status: Stopped</p>
-
-</div>
+<button id="start" onclick="startSpam()">START</button>
+<button id="stop" onclick="stopSpam()">STOP</button>
 
 <script>
-let spamTimer = null;
+let timer = null;
 let count = 0;
 
 async function startSpam() {
-
-  if (spamTimer) return;
+  if (timer) return;
 
   if (!("Notification" in window)) {
-    alert("Your browser doesn't support notifications.");
+    alert("Notifications are not supported.");
     return;
   }
 
   if (Notification.permission !== "granted") {
-    const permission = await Notification.requestPermission();
-
-    if (permission !== "granted") {
-      alert("You need to allow notifications!");
-      return;
-    }
+    let permission = await Notification.requestPermission();
+    if (permission !== "granted") return;
   }
-
-  document.getElementById("status").textContent =
-    "Status: SPAMMING!";
 
   sendNotification();
 
-  spamTimer = setInterval(
-    sendNotification,
-    Number(document.getElementById("speed").value)
-  );
+  timer = setInterval(sendNotification, 3000);
 }
 
 function sendNotification() {
-
   if (count >= 100) {
     stopSpam();
-    document.getElementById("status").textContent =
-      "Status: 100 notification limit reached!";
     return;
   }
 
-  const title = document.getElementById("title").value;
-  const message = document.getElementById("message").value;
-
-  new Notification(title, {
-    body: message,
-    tag: "notification-spam-" + count
+  new Notification("GEORGE'S UNIVERSE", {
+    body: "HEY! CHECK THIS OUT!!!"
   });
 
   count++;
-
-  document.getElementById("count").textContent = count;
 }
 
 function stopSpam() {
-
-  clearInterval(spamTimer);
-  spamTimer = null;
-
-  document.getElementById("status").textContent =
-    "Status: Stopped";
+  clearInterval(timer);
+  timer = null;
 }
 </script>
 
