@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAULT — Game Hub</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --red: #f04b24;
+  --red-dim: rgba(240,75,36,0.12);
+  --red-glow: rgba(240,75,36,0.35);
+  --bg: #080808;
+  --surface: #111111;
+  --surface2: #181818;
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(255,255,255,0.13);
+  --text: #f0ede8;
+  --muted: #666;
+  --muted2: #444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.35;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 68px;
+  background: rgba(8,8,8,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 22px;
+  letter-spacing: 6px;
+  color: var(--text);
+}
+
+.logo span { color: var(--red); }
+
+.header-count {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.back-btn {
+  display: inline-block;
+  margin: 28px 40px 0;
+  padding: 10px 17px;
+  border-radius: 999px;
+  background: rgba(17,17,17,0.8);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+  transition: .25s;
+}
+
+.back-btn:hover {
+  border-color: var(--red);
+  background: var(--red-dim);
+  color: var(--red);
+}
+
+.hero {
+  padding: 65px 40px 45px;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(240,75,36,.12), transparent 55%),
+    var(--bg);
+}
+
+.eyebrow {
+  color: var(--red);
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.hero h1 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: clamp(38px, 7vw, 75px);
+  line-height: 1;
+  margin-bottom: 18px;
+}
+
+.hero h1 span { color: var(--red); }
+
+.hero p {
+  max-width: 550px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  margin: 20px 0 22px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.toolbar-left {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.search {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 16px;
+  color: white;
+  font: inherit;
+  width: min(100%, 280px);
+  outline: none;
+  transition: .2s;
+}
+
+.search:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 18px var(--red-glow);
+}
+
+.filters {
+  display: flex;
+  gap: 9px;
+  padding: 0 40px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 9px 17px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  transition: .2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  color: white;
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 3px 18px var(--red-glow);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  padding: 0 40px 70px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: .3s;
+  animation: fadeUp .4s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card:hover {
+  border-color: var(--red);
+  transform: translateY(-5px);
+  box-shadow: 0 20px 45px rgba(0,0,0,.5);
+}
+
+.thumb {
+  height: 175px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #151515;
+}
+
+.thumb::before,
+.thumb::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transition: .4s;
+}
+
+.thumb::before {
+  width: 180px;
+  height: 180px;
+  border: 2px solid rgba(255,255,255,.12);
+  transform: rotate(30deg);
+}
+
+.thumb::after {
+  width: 110px;
+  height: 110px;
+  background: rgba(255,255,255,.06);
+  box-shadow: 0 0 50px currentColor;
+}
+
+.card:hover .thumb::before {
+  transform: rotate(65deg) scale(1.15);
+}
+
+.thumb-title {
+  position: relative;
+  z-index: 2;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 25px;
+  text-align: center;
+  padding: 15px;
+  text-shadow: 0 3px 15px #000;
+}
+
+.space-waves {
+  background: radial-gradient(circle at 50% 50%, #671b13, #160707 70%);
+  color: #ff6745;
+}
+
+.galaga {
+  background: radial-gradient(circle at 50% 50%, #28205e, #080812 75%);
+  color: #a69aff;
+}
+
+.minicraft {
+  background: linear-gradient(145deg, #263f2b, #101a12 70%);
+  color: #8bd77e;
+}
+
+.space-game {
+  background: radial-gradient(circle at 50% 50%, #164c65, #071117 75%);
+  color: #65d5ff;
+}
+
+.card-body { padding: 18px; }
+
+.card-title {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.card-meta {
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.card-description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 42px;
+  margin-bottom: 17px;
+}
+
+.play-btn {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  background: var(--red);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.play-btn:hover {
+  background: #ff6038;
+  transform: scale(1.02);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 75px 20px;
+  color: var(--muted);
+}
+
+.empty h3 {
+  font-family: 'Archivo Black', sans-serif;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer span { color: var(--red); }
+
+@media (max-width: 650px) {
+  header { padding: 0 20px; }
+  .hero { padding: 55px 20px 35px; }
+  .toolbar { padding: 0 20px; }
+  .filters { padding: 0 20px; }
+  .grid { padding: 0 15px 45px; }
+  .back-btn { margin-left: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">V<span>A</span>ULT</div>
+  <div class="header-count" id="gameCount">4 GAMES</div>
+</header>
+
+<a href="https://georgesuniverse.com/" class="back-btn">← Back to Home</a>
+
+<section class="hero">
+  <div class="eyebrow">THE VAULT ARCADE</div>
+  <h1>THE GAME <span>HUB.</span></h1>
+  <p>
+    Find your next game. Explore the collection, choose a game,
+    and jump straight into the action.
+  </p>
+</section>
+
+<div class="toolbar">
+  <div class="toolbar-left">Game Library</div>
+  <input
+    type="search"
+    class="search"
+    id="search"
+    placeholder="Search games..."
+    aria-label="Search games"
+  >
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" data-category="all">All Games</button>
+  <button class="filter-btn" data-category="arcade">Arcade</button>
+  <button class="filter-btn" data-category="action">Action</button>
+  <button class="filter-btn" data-category="creative">Creative</button>
+</div>
+
+<main class="grid" id="gameGrid">
+
+  <article class="card" data-category="arcade">
+    <div class="thumb space-waves">
+      <div class="thumb-title">SPACE WAVES</div>
+    </div>
+    <div class="card-body">
+      <h2 class="card-title">Space Waves</h2>
+      <div class="card-meta">Arcade · Skill</div>
+      <p class="card-description">
+        Control your wave, avoid obstacles, and see how far you can go.
+      </p>
+      <a class="play-btn" href="space-waves.html">PLAY GAME</a>
+    </div>
+  </article>
+
+  <article class="card" data-category="arcade">
+    <div class="thumb galaga">
+      <div class="thumb-title">GALAGA</div>
+    </div>
+    <div class="card-body">
+      <h2 class="card-title">Galaga</h2>
+      <div class="card-meta">Arcade · Classic</div>
+      <p class="card-description">
+        Take on an arcade-style space challenge and aim for a high score.
+      </p>
+      <a class="play-btn" href="Galaga.html">PLAY GAME</a>
+    </div>
+  </article>
+
+  <article class="card" data-category="creative">
+    <div class="thumb minicraft">
+      <div class="thumb-title">MINICRAFT</div>
+    </div>
+    <div class="card-body">
+      <h2 class="card-title">MiniCraft</h2>
+      <div class="card-meta">Creative · Building</div>
+      <p class="card-description">
+        Explore a block-style world and create your own adventures.
+      </p>
+      <a class="play-btn" href="minicraft.html">PLAY GAME</a>
+    </div>
+  </article>
+
+  <article class="card" data-category="action">
+    <div class="thumb space-game">
+      <div class="thumb-title">SPACE GAME</div>
+    </div>
+    <div class="card-body">
+      <h2 class="card-title">Space Game</h2>
+      <div class="card-meta">Action · Space</div>
+      <p class="card-description">
+        Explore a space-themed game and test your skills.
+      </p>
+      <a class="play-btn" href="Space.html">PLAY GAME</a>
+    </div>
+  </article>
+
+</main>
+
+<footer>
+  <p>POWERED BY <span>VAULT</span> · PART OF GEORGE'S UNIVERSE</p>
+</footer>
+
+<script>
+const search = document.getElementById("search");
+const cards = [...document.querySelectorAll(".card")];
+const filters = [...document.querySelectorAll(".filter-btn")];
+const count = document.getElementById("gameCount");
+const grid = document.getElementById("gameGrid");
+
+let activeCategory = "all";
+
+function filterGames() {
+  const query = search.value.toLowerCase();
+  let visible = 0;
+
+  cards.forEach(card => {
+    const matchesText = card.textContent.toLowerCase().includes(query);
+    const matchesCategory =
+      activeCategory === "all" ||
+      card.dataset.category === activeCategory;
+
+    const show = matchesText && matchesCategory;
+    card.style.display = show ? "" : "none";
+
+    if (show) visible++;
+  });
+
+  count.textContent = visible + (visible === 1 ? " GAME" : " GAMES");
+
+  let empty = document.getElementById("emptyMessage");
+
+  if (visible === 0) {
+    if (!empty) {
+      empty = document.createElement("div");
+      empty.id = "emptyMessage";
+      empty.className = "empty";
+      empty.innerHTML = `
+        <h3>NO GAMES FOUND</h3>
+        <p>Try another search or category.</p>
+      `;
+      grid.appendChild(empty);
+    }
+  } else if (empty) {
+    empty.remove();
+  }
+}
+
+search.addEventListener("input", filterGames);
+
+filters.forEach(button => {
+  button.addEventListener("click", () => {
+    filters.forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+
+    activeCategory = button.dataset.category;
+    filterGames();
+  });
+});
+
+filterGames();
+</script>
+
+</body>
+</html>
