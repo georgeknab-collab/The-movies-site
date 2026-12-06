@@ -1,0 +1,1059 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Space Waves | George's Universe</title>
+
+<meta name="description" content="Play Space Waves on George's Universe! Fly through dangerous tunnels, avoid obstacles, and beat your high score.">
+<meta name="theme-color" content="#070707">
+
+<style>
+:root {
+  --ink: #070707;
+  --panel: #151515;
+  --line: #383838;
+  --text: #ffffff;
+  --muted: #aaaaaa;
+  --wave: #e8271e;
+  --hot: #ff6259;
+  --dark-red: #9d1712;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--text);
+  font: 17px/1.7 "Segoe UI", system-ui, sans-serif;
+}
+
+a { color: var(--wave); }
+
+:focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 3px;
+}
+
+header, main, footer {
+  max-width: 1050px;
+  margin: auto;
+  padding: 0 18px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 18px;
+  padding-bottom: 15px;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid #242424;
+}
+
+.logo {
+  font-weight: 900;
+  font-size: 1.4rem;
+  color: white;
+  text-decoration: none;
+  letter-spacing: .03em;
+}
+
+.logo b { color: var(--wave); }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: .95rem;
+}
+
+nav a:hover { color: var(--wave); }
+
+.hero {
+  text-align: center;
+  padding: 35px 10px 15px;
+}
+
+.eyebrow {
+  color: var(--wave);
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-size: .8rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  line-height: 1.15;
+  margin: 12px 0;
+  font-weight: 900;
+}
+
+h1 span { color: var(--wave); }
+
+h2 {
+  font-size: 1.5rem;
+  margin: 2em 0 .5em;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1.1rem;
+  margin: 1.4em 0 .2em;
+}
+
+p { margin: .5em 0; max-width: 75ch; }
+
+.lead {
+  color: var(--muted);
+  font-size: 1.08rem;
+  margin: auto;
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid #383838;
+  border-radius: 15px;
+  padding: 12px;
+  margin: 22px 0;
+  box-shadow: 0 0 30px rgba(232,39,30,.08);
+}
+
+.frame {
+  position: relative;
+  background: #000;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.frame:fullscreen canvas {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.modes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+button {
+  font: inherit;
+  font-size: .95rem;
+  color: white;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  border-color: var(--wave);
+  box-shadow: 0 0 10px rgba(232,39,30,.25);
+}
+
+button[aria-pressed=true] {
+  background: var(--wave);
+  color: white;
+  border-color: var(--wave);
+  font-weight: 800;
+}
+
+.stats {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.stats b { color: white; }
+
+.ad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+  margin: 25px 0;
+  border: 1px dashed #333;
+  border-radius: 8px;
+  color: #777;
+  font-size: .85rem;
+}
+
+ul {
+  padding-left: 1.2em;
+  max-width: 75ch;
+}
+
+li { margin: .35em 0; }
+
+kbd {
+  background: #222;
+  border: 1px solid #444;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  padding: 0 7px;
+  font-size: .9em;
+}
+
+details {
+  background: var(--panel);
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 9px 0;
+  max-width: 75ch;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details p { color: var(--muted); }
+
+footer {
+  border-top: 1px solid #333;
+  margin-top: 50px;
+  padding-top: 20px;
+  padding-bottom: 40px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+footer a { margin-right: 16px; }
+
+footer a:hover { color: white; }
+
+.brand {
+  color: var(--wave);
+  font-weight: 900;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="logo" href="https://georgesuniverse.com/">
+    <b>GEORGE'S</b> UNIVERSE
+  </a>
+
+  <nav aria-label="Main navigation">
+    <a href="https://georgesuniverse.com/">Home</a>
+    <a href="#play">Play</a>
+    <a href="#how-to-play">Instructions</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="eyebrow">A George's Universe Original</div>
+
+  <h1>SPACE <span>WAVES</span></h1>
+
+  <p class="lead">
+    Fly through dangerous tunnels, dodge obstacles,
+    and see how far you can travel.
+    How long can you survive?
+  </p>
+</section>
+
+<section id="play" class="stage" aria-label="Space Waves game">
+
+  <div class="frame" id="frame">
+    <canvas
+      id="game"
+      width="960"
+      height="540"
+      tabindex="0"
+      role="img"
+      aria-label="Space Waves game. Hold to climb and release to dive."
+    ></canvas>
+  </div>
+
+  <div class="bar">
+
+    <div class="modes" role="group" aria-label="Difficulty">
+
+      <button data-mode="easy" aria-pressed="false">Easy</button>
+      <button data-mode="normal" aria-pressed="true">Normal</button>
+      <button data-mode="hard" aria-pressed="false">Hard</button>
+
+    </div>
+
+    <div class="stats">
+      Distance <b id="score">0</b> m
+      &nbsp;|&nbsp;
+      Best <b id="best">0</b> m
+    </div>
+
+    <div>
+      <button id="pause">Pause</button>
+      <button id="fs">Fullscreen</button>
+    </div>
+
+  </div>
+</section>
+
+<section id="how-to-play">
+
+  <h2>How to play</h2>
+
+  <p>
+    Your wave automatically moves forward.
+    Your job is to control its direction and avoid
+    the obstacles inside the tunnel.
+  </p>
+
+  <h3>Controls</h3>
+
+  <ul>
+    <li><strong>Space:</strong> Hold to climb.</li>
+    <li><strong>W:</strong> Hold to climb.</li>
+    <li><strong>Up Arrow:</strong> Hold to climb.</li>
+    <li><strong>Mouse:</strong> Hold the left mouse button to climb.</li>
+    <li><strong>Mobile:</strong> Press and hold the game screen.</li>
+    <li><strong>Release:</strong> Dive.</li>
+    <li><strong>P:</strong> Pause the game.</li>
+  </ul>
+
+  <h3>Difficulty modes</h3>
+
+  <ul>
+    <li><strong>Easy:</strong> Slower movement and wider tunnels.</li>
+    <li><strong>Normal:</strong> Balanced difficulty.</li>
+    <li><strong>Hard:</strong> Faster movement and narrower tunnels.</li>
+  </ul>
+
+</section>
+
+<section id="tips">
+
+  <h2>Tips for a longer run</h2>
+
+  <ul>
+    <li>Try to keep your wave near the middle of the tunnel.</li>
+    <li>Look ahead for obstacles.</li>
+    <li>Use short taps to make small corrections.</li>
+    <li>Practice on Easy before trying Hard.</li>
+    <li>Watch your distance and try to beat your record.</li>
+  </ul>
+
+</section>
+
+<section>
+
+  <h2>About Space Waves</h2>
+
+  <p>
+    Space Waves is a fast-paced arcade game featured on
+    <span class="brand">George's Universe</span>.
+    Control a glowing red wave as it travels through
+    an increasingly challenging space tunnel.
+  </p>
+
+  <p>
+    Every run generates a different tunnel.
+    Avoid obstacles, survive as long as possible,
+    and beat your personal best.
+  </p>
+
+</section>
+
+<aside class="ad">Advertisement</aside>
+
+<section id="faq">
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is Space Waves free?</summary>
+    <p>Yes! You can play directly in your browser.</p>
+  </details>
+
+  <details>
+    <summary>Can I play on mobile?</summary>
+    <p>Yes. Touch controls are supported.</p>
+  </details>
+
+  <details>
+    <summary>Does the game save my best score?</summary>
+    <p>
+      Yes. Your best score is saved in your browser
+      using local storage.
+    </p>
+  </details>
+
+  <details>
+    <summary>How do I pause?</summary>
+    <p>Press P or click the Pause button.</p>
+  </details>
+
+  <details>
+    <summary>Who created this version?</summary>
+    <p>This version is part of George's Universe.</p>
+  </details>
+
+</section>
+
+</main>
+
+<footer>
+
+  <p>
+    <a href="https://georgesuniverse.com/">George's Universe</a>
+    <a href="#play">Play</a>
+    <a href="https://georgesuniverse.com/contact.html">Contact</a>
+  </p>
+
+  <p>
+    Space Waves | A George's Universe Game
+  </p>
+
+  <p>© 2026 George's Universe</p>
+
+</footer>
+
+<script>
+(function(){
+
+"use strict";
+
+var cv = document.getElementById("game");
+var ctx = cv.getContext("2d");
+
+var W = 960;
+var H = 540;
+var R = 7;
+
+var MODES = {
+  easy: {g:125,min:84,v:250},
+  normal: {g:104,min:64,v:305},
+  hard: {g:88,min:52,v:360}
+};
+
+var mode = "normal";
+var state = "ready";
+var held = false;
+
+var x, y, pts, blocks, trail;
+var nextBlock;
+var last = 0;
+var best = 0;
+var shake = 0;
+
+var $s = document.getElementById("score");
+var $b = document.getElementById("best");
+
+function load(){
+  try {
+    best = +localStorage.getItem("gu_spacewaves_best_"+mode) || 0;
+  } catch(e) {
+    best = 0;
+  }
+
+  $b.textContent = best;
+}
+
+function save(){
+  try {
+    localStorage.setItem("gu_spacewaves_best_"+mode,best);
+  } catch(e){}
+}
+
+function rnd(a,b){
+  return a + Math.random()*(b-a);
+}
+
+function clamp(v,a,b){
+  return Math.max(a,Math.min(b,v));
+}
+
+function gap(px){
+  var m = MODES[mode];
+  return Math.max(m.min,m.g-Math.max(0,px)/60);
+}
+
+function center(px){
+
+  for(var i=0;i<pts.length-1;i++){
+
+    var a=pts[i];
+    var b=pts[i+1];
+
+    if(px>=a.x && px<=b.x){
+
+      return a.c+(b.c-a.c)*(px-a.x)/(b.x-a.x);
+
+    }
+  }
+
+  return H/2;
+}
+
+function extend(to){
+
+  while(pts[pts.length-1].x<to){
+
+    var l=pts[pts.length-1];
+    var dx=rnd(170,330);
+    var g=gap(l.x);
+    var md=dx*.8;
+
+    var c=l.x<500
+      ? H/2
+      : clamp(l.c+rnd(-md,md),g+26,H-g-26);
+
+    var nx=l.x+dx;
+
+    pts.push({x:nx,c:c});
+
+    if(nx>nextBlock){
+
+      var gg=gap(nx);
+      var top=Math.random()<.5;
+
+      blocks.push(
+        top
+        ? {x:nx-18,w:36,y0:-20,y1:c-gg*.15}
+        : {x:nx-18,w:36,y0:c+gg*.15,y1:H+20}
+      );
+
+      nextBlock=nx+rnd(380,620);
+    }
+  }
+}
+
+function reset(){
+
+  x=0;
+  y=H/2;
+
+  pts=[
+    {x:-500,c:H/2},
+    {x:500,c:H/2}
+  ];
+
+  blocks=[];
+  trail=[];
+
+  nextBlock=900;
+
+  extend(W+400);
+
+  $s.textContent=0;
+}
+
+function start(){
+
+  if(state==="ready" || state==="dead"){
+
+    reset();
+    state="play";
+
+  }
+}
+
+function die(){
+
+  state="dead";
+  shake=12;
+
+  var d=Math.floor(x/10);
+
+  if(d>best){
+
+    best=d;
+    save();
+
+    $b.textContent=best;
+  }
+}
+
+function update(dt){
+
+  var v=MODES[mode].v;
+
+  x+=v*dt;
+
+  y+=(held?-1:1)*v*dt;
+
+  trail.push({x:x,y:y});
+
+  if(trail.length>60) trail.shift();
+
+  extend(x+W+200);
+
+  while(pts.length>3 && pts[1].x<x-W){
+    pts.shift();
+  }
+
+  while(blocks.length && blocks[0].x+blocks[0].w<x-W){
+    blocks.shift();
+  }
+
+  var c=center(x);
+  var g=gap(x);
+
+  if(y-R<c-g || y+R>c+g){
+    return die();
+  }
+
+  for(var i=0;i<blocks.length;i++){
+
+    var b=blocks[i];
+
+    if(
+      x+R>b.x &&
+      x-R<b.x+b.w &&
+      y+R>b.y0 &&
+      y-R<b.y1
+    ){
+      return die();
+    }
+  }
+
+  $s.textContent=Math.floor(x/10);
+}
+
+/* Background stars */
+
+var stars=[];
+
+for(var i=0;i<70;i++){
+
+  stars.push({
+    x:Math.random()*W,
+    y:Math.random()*H,
+    s:Math.random()*1.8+.4
+  });
+
+}
+
+/* DRAWING */
+
+function draw(){
+
+  var cx=x-220;
+  var i,sx;
+
+  ctx.save();
+
+  if(shake>0){
+
+    ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+
+    shake*=.88;
+
+    if(shake<.5) shake=0;
+  }
+
+  /* Background */
+
+  var bg=ctx.createLinearGradient(0,0,0,H);
+
+  bg.addColorStop(0,"#090909");
+  bg.addColorStop(1,"#250909");
+
+  ctx.fillStyle=bg;
+  ctx.fillRect(-20,-20,W+40,H+40);
+
+  /* Stars */
+
+  ctx.fillStyle="#ff7777";
+
+  for(i=0;i<stars.length;i++){
+
+    var s=stars[i];
+
+    var px=((s.x-cx*.15*s.s)%W+W)%W;
+
+    ctx.globalAlpha=.25+s.s/3;
+
+    ctx.fillRect(px,s.y,s.s,s.s);
+  }
+
+  ctx.globalAlpha=1;
+
+  /* Top tunnel */
+
+  var step=6;
+
+  ctx.fillStyle="#301010";
+  ctx.strokeStyle="#e8271e";
+  ctx.lineWidth=2;
+
+  ctx.beginPath();
+  ctx.moveTo(-10,-10);
+
+  for(sx=-10;sx<=W+10;sx+=step){
+
+    var wx=cx+sx;
+
+    ctx.lineTo(sx,center(wx)-gap(wx));
+  }
+
+  ctx.lineTo(W+10,-10);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+
+  for(sx=-10;sx<=W+10;sx+=step){
+
+    wx=cx+sx;
+
+    var t=center(wx)-gap(wx);
+
+    if(sx===-10) ctx.moveTo(sx,t);
+    else ctx.lineTo(sx,t);
+  }
+
+  ctx.stroke();
+
+  /* Bottom tunnel */
+
+  ctx.beginPath();
+  ctx.moveTo(-10,H+10);
+
+  for(sx=-10;sx<=W+10;sx+=step){
+
+    wx=cx+sx;
+
+    ctx.lineTo(sx,center(wx)+gap(wx));
+  }
+
+  ctx.lineTo(W+10,H+10);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+
+  for(sx=-10;sx<=W+10;sx+=step){
+
+    wx=cx+sx;
+
+    var u=center(wx)+gap(wx);
+
+    if(sx===-10) ctx.moveTo(sx,u);
+    else ctx.lineTo(sx,u);
+  }
+
+  ctx.stroke();
+
+  /* Obstacles */
+
+  ctx.fillStyle="#ff3930";
+  ctx.shadowColor="#e8271e";
+  ctx.shadowBlur=12;
+
+  for(i=0;i<blocks.length;i++){
+
+    var b=blocks[i];
+
+    ctx.fillRect(
+      b.x-cx,
+      b.y0,
+      b.w,
+      b.y1-b.y0
+    );
+  }
+
+  ctx.shadowBlur=0;
+
+  /* Red wave trail */
+
+  if(trail.length>1){
+
+    ctx.lineWidth=5;
+    ctx.lineJoin="round";
+
+    for(i=1;i<trail.length;i++){
+
+      ctx.strokeStyle="rgba(232,39,30,"+(i/trail.length*.9)+")";
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        trail[i-1].x-cx,
+        trail[i-1].y
+      );
+
+      ctx.lineTo(
+        trail[i].x-cx,
+        trail[i].y
+      );
+
+      ctx.stroke();
+    }
+  }
+
+  /* Player */
+
+  if(state!=="dead" || shake>0){
+
+    ctx.save();
+
+    ctx.translate(220,y);
+
+    ctx.rotate(held?-Math.PI/4:Math.PI/4);
+
+    ctx.fillStyle="#ff4940";
+    ctx.shadowColor="#e8271e";
+    ctx.shadowBlur=22;
+
+    ctx.beginPath();
+
+    ctx.moveTo(13,0);
+    ctx.lineTo(-9,-8);
+    ctx.lineTo(-9,8);
+
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  /* Game messages */
+
+  ctx.textAlign="center";
+  ctx.fillStyle="#fff";
+
+  if(state==="ready" || state==="dead" || state==="pause"){
+
+    ctx.fillStyle="rgba(0,0,0,.68)";
+    ctx.fillRect(0,0,W,H);
+
+    ctx.fillStyle="#fff";
+
+    ctx.font="900 40px 'Segoe UI',system-ui,sans-serif";
+
+    ctx.fillText(
+      state==="dead"
+        ? "CRASHED AT "+Math.floor(x/10)+" m"
+        : state==="pause"
+        ? "PAUSED"
+        : "SPACE WAVES",
+      W/2,
+      H/2-14
+    );
+
+    ctx.font="20px 'Segoe UI',system-ui,sans-serif";
+    ctx.fillStyle="#ff7777";
+
+    ctx.fillText(
+      state==="pause"
+        ? "Press P or tap Pause to resume"
+        : state==="dead"
+        ? "Press and hold to try again"
+        : "Press and hold to start",
+      W/2,
+      H/2+28
+    );
+  }
+}
+
+/* GAME LOOP */
+
+function loop(t){
+
+  var dt=Math.min(.033,(t-last)/1000||0);
+
+  last=t;
+
+  if(state==="play"){
+    update(dt);
+  }
+
+  draw();
+
+  requestAnimationFrame(loop);
+}
+
+/* CONTROLS */
+
+function press(){
+
+  if(state==="pause") return;
+
+  if(state!=="play") start();
+
+  held=true;
+}
+
+function release(){
+
+  held=false;
+}
+
+function togglePause(){
+
+  if(state==="play"){
+
+    state="pause";
+    held=false;
+
+  } else if(state==="pause"){
+
+    state="play";
+
+  }
+}
+
+/* Mouse and touch */
+
+cv.addEventListener("pointerdown",function(e){
+
+  e.preventDefault();
+
+  cv.focus();
+
+  press();
+
+});
+
+window.addEventListener("pointerup",release);
+
+cv.addEventListener("pointercancel",release);
+
+cv.addEventListener("contextmenu",function(e){
+  e.preventDefault();
+});
+
+/* Keyboard */
+
+window.addEventListener("keydown",function(e){
+
+  var k=e.code;
+
+  if(k==="Space" || k==="KeyW" || k==="ArrowUp"){
+
+    if(document.activeElement===cv || state==="play"){
+
+      e.preventDefault();
+
+      if(!e.repeat) press();
+    }
+
+  } else if(k==="KeyP"){
+
+    togglePause();
+
+  }
+});
+
+window.addEventListener("keyup",function(e){
+
+  if(
+    e.code==="Space" ||
+    e.code==="KeyW" ||
+    e.code==="ArrowUp"
+  ){
+
+    release();
+  }
+});
+
+/* Pause when leaving the tab */
+
+window.addEventListener("blur",function(){
+
+  if(state==="play") togglePause();
+
+});
+
+/* Buttons */
+
+document.getElementById("pause").addEventListener(
+  "click",
+  togglePause
+);
+
+document.getElementById("fs").addEventListener("click",function(){
+
+  var f=document.getElementById("frame");
+
+  if(document.fullscreenElement){
+
+    document.exitFullscreen();
+
+  } else if(f.requestFullscreen){
+
+    f.requestFullscreen();
+
+  }
+});
+
+/* Difficulty selection */
+
+var btns=document.querySelectorAll("[data-mode]");
+
+btns.forEach(function(b){
+
+  b.addEventListener("click",function(){
+
+    mode=b.getAttribute("data-mode");
+
+    btns.forEach(function(o){
+
+      o.setAttribute("aria-pressed",o===b);
+
+    });
+
+    state="ready";
+    held=false;
+
+    reset();
+    load();
+
+  });
+
+});
+
+/* Start */
+
+reset();
+load();
+
+requestAnimationFrame(loop);
+
+})();
+</script>
+
+</body>
+</html>
