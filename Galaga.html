@@ -1,343 +1,54 @@
-
 <!DOCTYPE html>
-<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galaga - Space Battle</title>
-<style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #050612;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  overflow: hidden;
-}
-h1 {
-  color: #ff4141;
-  letter-spacing: 6px;
-  margin: 12px;
-  text-shadow: 0 0 15px red;
-}
-#stats {
-  display: flex;
-  justify-content: space-around;
-  max-width: 650px;
-  margin: auto;
-  color: #65eaff;
-  font-weight: bold;
-}
-canvas {
-  display: block;
-  width: min(95vw, 650px);
-  height: auto;
-  margin: 12px auto;
-  background: radial-gradient(#111a3b, #03040c);
-  border: 2px solid #263b77;
-  box-shadow: 0 0 25px #183c9b;
-}
-button {
-  background: #e92b43;
-  color: white;
-  border: 0;
-  padding: 12px 25px;
-  border-radius: 7px;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 5px;
-}
-#help { color: #aab8e9; font-size: 13px; }
-</style>
+	<title>GALAGA</title>
+	<link rel="stylesheet" type="text/css" href="galaga.css" />
+	<link rel="stylesheet" type="text/css" href="galagaPage.css" />
+	<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+	<script src="galaga.js"></script>
 </head>
 <body>
-
-<h1>GALAGA</h1>
-
-<div id="stats">
-  <span> SCORE: <span id="score">0</span></span>
-  <span> LEVEL: <span id="level">1</span></span>
-  <span> LIVES: <span id="lives">3</span></span>
-</div>
-
-<canvas id="game" width="650" height="750"></canvas>
-
-<button onclick="startGame()">START / RESTART</button>
-<p id="help">Move: ← → or A / D &nbsp; | &nbsp; Shoot: SPACE</p>
-
-<script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-
-let player, bullets, enemies, enemyBullets;
-let score = 0, level = 1, lives = 3;
-let playing = false, keys = {};
-let lastShot = 0, lastEnemyShot = 0;
-let stars = [];
-let explosions = [];
-let best = Number(localStorage.getItem("galagaBest") || 0);
-
-for(let i=0;i<100;i++){
-  stars.push({
-    x:Math.random()*650,
-    y:Math.random()*750,
-    speed:0.5+Math.random()*2,
-    size:Math.random()*2
-  });
-}
-
-function startGame(){
-  score=0; level=1; lives=3;
-  bullets=[]; enemyBullets=[]; explosions=[];
-  player={x:325,y:675,w:38,h:38,speed:6};
-  createEnemies();
-  playing=true;
-  updateStats();
-}
-
-function createEnemies(){
-  enemies=[];
-  for(let row=0;row<4;row++){
-    for(let col=0;col<9;col++){
-      enemies.push({
-        x:75+col*63,
-        y:85+row*65,
-        homeX:75+col*63,
-        homeY:85+row*65,
-        w:32,h:28,
-        alive:true,
-        phase:Math.random()*6,
-        type:row
-      });
-    }
-  }
-}
-
-function updateStats(){
-  document.getElementById("score").textContent=score;
-  document.getElementById("level").textContent=level;
-  document.getElementById("lives").textContent=lives;
-}
-
-document.addEventListener("keydown",e=>{
-  keys[e.code]=true;
-  if(["ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
-});
-document.addEventListener("keyup",e=>keys[e.code]=false);
-
-canvas.addEventListener("mousemove",e=>{
-  if(!playing)return;
-  const r=canvas.getBoundingClientRect();
-  player.x=(e.clientX-r.left)*650/r.width;
-});
-canvas.addEventListener("touchmove",e=>{
-  if(!playing)return;
-  e.preventDefault();
-  const r=canvas.getBoundingClientRect();
-  player.x=(e.touches[0].clientX-r.left)*650/r.width;
-},{passive:false});
-
-function shoot(){
-  const now=Date.now();
-  if(now-lastShot>240){
-    bullets.push({x:player.x,y:player.y-20,speed:10});
-    lastShot=now;
-  }
-}
-
-function drawPlayer(){
-  ctx.save();
-  ctx.translate(player.x,player.y);
-  ctx.fillStyle="#42eaff";
-  ctx.shadowColor="#00cfff";
-  ctx.shadowBlur=18;
-  ctx.beginPath();
-  ctx.moveTo(0,-23);
-  ctx.lineTo(20,19);
-  ctx.lineTo(0,10);
-  ctx.lineTo(-20,19);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle="white";
-  ctx.fillRect(-4,-4,8,17);
-  ctx.restore();
-}
-
-function drawEnemy(e){
-  ctx.save();
-  ctx.translate(e.x,e.y);
-  const colors=["#ff4848","#ffb52e","#ba5bff","#48e4a1"];
-  ctx.fillStyle=colors[e.type];
-  ctx.shadowColor=colors[e.type];
-  ctx.shadowBlur=12;
-  ctx.beginPath();
-  ctx.moveTo(-15,-8);
-  ctx.lineTo(-7,-15);
-  ctx.lineTo(0,-9);
-  ctx.lineTo(7,-15);
-  ctx.lineTo(15,-8);
-  ctx.lineTo(12,10);
-  ctx.lineTo(5,7);
-  ctx.lineTo(0,15);
-  ctx.lineTo(-5,7);
-  ctx.lineTo(-12,10);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle="white";
-  ctx.fillRect(-8,-5,4,5);
-  ctx.fillRect(4,-5,4,5);
-  ctx.restore();
-}
-
-function explode(x,y){
-  for(let i=0;i<12;i++){
-    explosions.push({
-      x,y,
-      dx:(Math.random()-.5)*8,
-      dy:(Math.random()-.5)*8,
-      life:25
-    });
-  }
-}
-
-function gameOver(){
-  playing=false;
-  if(score>best){
-    best=score;
-    localStorage.setItem("galagaBest",best);
-  }
-  ctx.fillStyle="rgba(0,0,0,.8)";
-  ctx.fillRect(0,0,650,750);
-  ctx.fillStyle="#ff4141";
-  ctx.font="bold 48px Arial";
-  ctx.fillText("GAME OVER",325,340);
-  ctx.fillStyle="white";
-  ctx.font="22px Arial";
-  ctx.fillText("Score: "+score,325,390);
-  ctx.fillText("Best: "+best,325,425);
-  ctx.font="16px Arial";
-  ctx.fillText("Press START / RESTART to play again",325,475);
-}
-
-function update(){
-  if(!playing)return;
-
-  if(keys.ArrowLeft||keys.KeyA)player.x-=player.speed;
-  if(keys.ArrowRight||keys.KeyD)player.x+=player.speed;
-  player.x=Math.max(22,Math.min(628,player.x));
-
-  if(keys.Space)shoot();
-
-  bullets.forEach(b=>b.y-=b.speed);
-  bullets=bullets.filter(b=>b.y>0);
-
-  let alive=enemies.filter(e=>e.alive);
-  const now=Date.now();
-
-  enemies.forEach(e=>{
-    if(!e.alive)return;
-    e.x=e.homeX+Math.sin(now/500+e.phase)*12;
-    e.y=e.homeY+Math.sin(now/800+e.phase)*5;
-
-    bullets.forEach(b=>{
-      if(Math.abs(b.x-e.x)<19 && Math.abs(b.y-e.y)<20){
-        if(e.alive){
-          e.alive=false;
-          b.y=-100;
-          score+=10;
-          explode(e.x,e.y);
-          updateStats();
-        }
-      }
-    });
-  });
-
-  if(now-lastEnemyShot>850){
-    if(alive.length){
-      let e=alive[Math.floor(Math.random()*alive.length)];
-      enemyBullets.push({x:e.x,y:e.y+15,speed:4+level*.4});
-    }
-    lastEnemyShot=now;
-  }
-
-  enemyBullets.forEach(b=>{
-    b.y+=b.speed;
-    if(Math.abs(b.x-player.x)<22 && Math.abs(b.y-player.y)<23){
-      b.y=800;
-      lives--;
-      explode(player.x,player.y);
-      updateStats();
-      if(lives<=0)gameOver();
-    }
-  });
-
-  enemyBullets=enemyBullets.filter(b=>b.y<750);
-
-  if(enemies.every(e=>!e.alive)){
-    level++;
-    createEnemies();
-    updateStats();
-  }
-
-  explosions.forEach(p=>{
-    p.x+=p.dx;p.y+=p.dy;p.life--;
-  });
-  explosions=explosions.filter(p=>p.life>0);
-}
-
-function draw(){
-  ctx.clearRect(0,0,650,750);
-
-  stars.forEach(s=>{
-    s.y+=s.speed;
-    if(s.y>750)s.y=0;
-    ctx.fillStyle="rgba(190,215,255,.7)";
-    ctx.fillRect(s.x,s.y,s.size,s.size);
-  });
-
-  if(playing){
-    enemies.forEach(e=>{if(e.alive)drawEnemy(e);});
-    drawPlayer();
-  }
-
-  ctx.fillStyle="#55f5ff";
-  bullets.forEach(b=>{
-    ctx.shadowColor="#00eeff";
-    ctx.shadowBlur=12;
-    ctx.fillRect(b.x-2,b.y-12,4,16);
-  });
-
-  ctx.fillStyle="#ff4b4b";
-  ctx.shadowColor="red";
-  enemyBullets.forEach(b=>{
-    ctx.fillRect(b.x-3,b.y,6,13);
-  });
-  ctx.shadowBlur=0;
-
-  explosions.forEach(p=>{
-    ctx.fillStyle=`rgba(255,160,40,${p.life/25})`;
-    ctx.fillRect(p.x,p.y,5,5);
-  });
-
-  if(!playing && lives>0){
-    ctx.fillStyle="white";
-    ctx.font="22px Arial";
-    ctx.textAlign="center";
-    ctx.fillText("READY FOR BATTLE?",325,350);
-  }
-  ctx.textAlign="left";
-}
-
-function loop(){
-  update();
-  draw();
-  requestAnimationFrame(loop);
-}
-
-startGame();
-playing=false;
-loop();
-</script>
+	<!--
+		All objects are to be constructed with 1px per px ratio
+		Then apply the following to all models:
+		transform: scale(n);
+		transform-origin: 0 0;
+		Check the CSS for the style rules, but simply apply a single style no extra divs needed
+		Galagas Actual width is 224 width by 288 height
+		Top bar and bottom bar have height of 15
+	-->
+	<div id="title">
+		<div id="head">Galaga <span>ALPHA RELEASE</span></div>
+		<div id="sub">Using only HTML, CSS, and JS. Chrome <span>required</span> at this stage</div>
+		<div id="version"><span>Version 0.2b</span> - Minor speed improvements, transition to HTML5 Custom Tags</div>
+	</div>
+	<galaga>
+		<header>
+			<div id="highscore-title" class="center">High Score</div>
+			<highscore class="center">20000</highscore>
+			<oneup>1up</oneup>
+			<playerscore class="left" data-points="0">0</playerscore>
+		</header>
+		<playarea>
+			<starfield></starfield>
+			<message>Loading Files</message>
+		</playarea>
+		<footer></footer>
+		<div class="audio">
+			<audio id="theme" preload="auto">
+				<source src="sounds/theme.mp3" type="audio/mp3">
+			</audio>
+			<audio id="start" preload="auto">
+				<source src="sounds/start.mp3" type="audio/mp3">
+			</audio>
+			<audio id="firing" preload="auto">
+				<source src="sounds/firing.mp3" type="audio/mp3">
+			</audio>
+			<audio id="coin" preload="auto">
+				<source src="sounds/coin.mp3" type="audio/mp3">
+			</audio>
+			<audio id="kill" preload="auto">
+				<source src="sounds/kill.mp3" type="audio/mp3">
+			</audio>
+		</div>
+	</galaga>
 </body>
-</html>
